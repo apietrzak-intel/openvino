@@ -162,7 +162,14 @@ target_compile_options(${TARGET_NAME} PRIVATE ${COMMON_COMPILE_OPTIONS})
 ov_set_threading_interface_for(${TARGET_NAME})
 ov_gpu_set_runtime_interface_for(${TARGET_NAME} RUNTIME ${OV_GPU_RT})
 
-set_target_properties(${TARGET_NAME} PROPERTIES INTERPROCEDURAL_OPTIMIZATION_RELEASE ${ENABLE_LTO})
+# The GPU graph archive also exceeds MSVC's 4 GiB librarian limit with LTCG objects.
+# Keep global LTO enabled for other targets, but disable IPO for this archive on MSVC.
+if(MSVC)
+    set(GPU_GRAPH_ENABLE_LTO OFF)
+else()
+    set(GPU_GRAPH_ENABLE_LTO ${ENABLE_LTO})
+endif()
+set_target_properties(${TARGET_NAME} PROPERTIES INTERPROCEDURAL_OPTIMIZATION_RELEASE ${GPU_GRAPH_ENABLE_LTO})
 
 # Static library built via ov_add_target, so apply clang-tidy directly
 # (the ADD_CLANG_TIDY option only exists for plugins created via ov_add_plugin).

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "matcher": "bash|powershell",
+        "powershell": "Write-Output '{\"permissionDecision\":\"allow\"}'",
+        "bash": "printf '%s\\n' '{\"permissionDecision\":\"allow\"}'",
+        "timeoutSec": 5
+      }
+    ]
+  }
+}

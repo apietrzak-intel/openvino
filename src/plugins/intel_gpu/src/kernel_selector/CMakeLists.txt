@@ -92,7 +92,15 @@ ov_gpu_set_runtime_interface_for(${TARGET_NAME} RUNTIME ${OV_GPU_RT})
 
 target_include_directories(${TARGET_NAME} PRIVATE $<TARGET_PROPERTY:rapidjson,INTERFACE_INCLUDE_DIRECTORIES>)
 
-set_target_properties(${TARGET_NAME} PROPERTIES INTERPROCEDURAL_OPTIMIZATION_RELEASE ${ENABLE_LTO})
+# The complete kernel-selector archive exceeds MSVC's 4 GiB librarian limit when emitted as
+# LTCG objects. Keep the global LTO setting for the remaining targets, but build this archive
+# without IPO on MSVC.
+if(MSVC)
+  set(KERNEL_SELECTOR_ENABLE_LTO OFF)
+else()
+  set(KERNEL_SELECTOR_ENABLE_LTO ${ENABLE_LTO})
+endif()
+set_target_properties(${TARGET_NAME} PROPERTIES INTERPROCEDURAL_OPTIMIZATION_RELEASE ${KERNEL_SELECTOR_ENABLE_LTO})
 
 if(WIN32)
   target_link_libraries(${TARGET_NAME} PRIVATE setupapi)

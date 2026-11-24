@@ -159,10 +159,7 @@ if(ENABLE_ONEDNN_FOR_GPU)
         endif()
         if(GPU_RUNTIME STREQUAL "ZE")
             set(ONEDNN_GPU_RT "ZE")
-            # OneDNN is using different version of L0 headers
-            # Disable LTO to avoid build issues
-            # Enable once headers are unified MFDNN-14973
-            set(ONEDNN_ENABLE_LTO OFF)
+            set(ONEDNN_ENABLE_LTO ${ENABLE_LTO})
         elseif(GPU_RUNTIME STREQUAL "OCL")
             set(ONEDNN_GPU_RT "OCL")
             set(ONEDNN_ENABLE_LTO ${ENABLE_LTO})
